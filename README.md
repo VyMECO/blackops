@@ -1,11 +1,11 @@
 # BlackOps
 
-[![GitHub Stars](https://img.shields.io/github/stars/leandrosardi/blackops?style=flat-square)](https://github.com/leandrosardi/blackops/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/leandrosardi/blackops?style=flat-square)](https://github.com/leandrosardi/blackops/network)
-[![GitHub Issues](https://img.shields.io/github/issues/leandrosardi/blackops?style=flat-square)](https://github.com/leandrosardi/blackops/issues)
-[![GitHub Tag](https://img.shields.io/github/v/tag/leandrosardi/blackops?style=flat-square)](https://github.com/leandrosardi/blackops/releases)
-[![Last Commit](https://img.shields.io/github/last-commit/leandrosardi/blackops?style=flat-square)](https://github.com/leandrosardi/blackops/commits/main)
-[![Repo Size](https://img.shields.io/github/repo-size/leandrosardi/blackops?style=flat-square)](https://github.com/leandrosardi/blackops)
+[![GitHub Stars](https://img.shields.io/github/stars/VyMECO/blackops?style=flat-square)](https://github.com/VyMECO/blackops/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/VyMECO/blackops?style=flat-square)](https://github.com/VyMECO/blackops/network)
+[![GitHub Issues](https://img.shields.io/github/issues/VyMECO/blackops?style=flat-square)](https://github.com/VyMECO/blackops/issues)
+[![GitHub Tag](https://img.shields.io/github/v/tag/VyMECO/blackops?style=flat-square)](https://github.com/VyMECO/blackops/releases)
+[![Last Commit](https://img.shields.io/github/last-commit/VyMECO/blackops?style=flat-square)](https://github.com/VyMECO/blackops/commits/main)
+[![Repo Size](https://img.shields.io/github/repo-size/VyMECO/blackops?style=flat-square)](https://github.com/VyMECO/blackops)
 
 ![BlackOps Logo](./assets/blackops-logo-1.png)
 
@@ -50,17 +50,17 @@ BlackOps works on
 **Installing on Ubuntu 20.04**
 
 ```
-wget https://github.com/leandrosardi/blackops/raw/refs/heads/main/bin/saas--ubuntu-20.04
+wget https://github.com/VyMECO/blackops/raw/refs/heads/main/bin/saas--ubuntu-20.04
 sudo mv ./saas--ubuntu-20.04 /usr/bin/saas
-sudo chmod 777 /usr/bin/saas
+sudo chmod 755 /usr/bin/saas
 ```
 
 **Installing on Ubuntu 22.04**
 
 ```
-wget https://github.com/leandrosardi/blackops/raw/refs/heads/main/bin/saas--ubuntu-22.04
+wget https://github.com/VyMECO/blackops/raw/refs/heads/main/bin/saas--ubuntu-22.04
 sudo mv ./saas--ubuntu-22.04 /usr/bin/saas
-sudo chmod 777 /usr/bin/saas
+sudo chmod 755 /usr/bin/saas
 ```
 
 ### Run an operation.
@@ -68,9 +68,11 @@ sudo chmod 777 /usr/bin/saas
 The code below will download and execute a very simple `.op` script that sets the hostname of your computer. 
 
 ```
-wget https://raw.githubusercontent.com/leandrosardi/blackops/refs/heads/main/ops/hostname.op
+wget https://raw.githubusercontent.com/VyMECO/blackops/refs/heads/main/ops/hostname.op
 saas source ./hostname.op --local --name=dev1
 ```
+
+`hostname.op` calls `hostnamectl set-hostname`, so run this operation as root (for example with `sudo`) on a node where changing the host name is intended.
 
 ## 2. Remote Operations
 
@@ -144,7 +146,9 @@ saas source hostname --node=prod1 --root
 
 ## 6. Custom Parameters
 
-You can define any custom parameter into the hash descriptor of your node. 
+You can define any custom parameter into the hash descriptor of your node. Every key in the node descriptor is available to `.op` scripts as a `$$key` placeholder.
+
+For example, the `sandbox` operation creates `.sandbox` under `/home/$$ssh_username/code1/$$code_folder`, so you can store `:code_folder` in the node descriptor.
 
 **BlackOpsFile**
 
@@ -152,16 +156,16 @@ You can define any custom parameter into the hash descriptor of your node.
 ...
 BlackOps.add_node({
     :name => 'prod1', 
-    :rubylib => '/home/your-name/code', # <=====
+    :code_folder => 'my-project', # <=====
     ...
 })
 ...
 ```
 
-The execution of any operation gets simplified.
+The execution of any operation that uses `$$code_folder` gets simplified.
 
 ```
-saas source set-rubylib --node=prod1
+saas source sandbox --node=prod1
 ```
 
 ## 7. Connecting
@@ -193,6 +197,8 @@ Use the `--root` argument to connect as the `root` user.
 ```
 saas ssh prod1 --root
 ```
+
+For password-based nodes, `saas ssh` uses `sshpass`; install it if your system does not provide it (`sudo apt install sshpass`).
 
 ## 8. Installing
 
@@ -306,7 +312,7 @@ Use templates to avoid code duplication in your configuration file.
 **BlackOpsFile**
 
 ```ruby
-# Re-usabeTemplates for Node-Descriptions
+# Reusable templates for node descriptions
 #
 @t = {
     # SSH common parameters
