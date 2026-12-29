@@ -1,12 +1,12 @@
 # Description:
-# - This script is used to install the required source code for running connectionsphere master nodes.
+# - This script deploys the My.SaaS source code into the node.
 #
 
-# Dedicated code folder for ConnectionSphere code.
+# Dedicated code folder for the application code.
 #
 RUN mkdir -p /home/$$ssh_username/code1
 
-# Cloning and updating code of my.saas in the ~/code/master folder.
+# Cloning and updating code of my.saas in /home/$$ssh_username/code1/$$code_folder.
 #
 RUN if [ ! -d /home/$$ssh_username/code1/$$code_folder ]; then
     git clone https://github.com/$$git_repository /home/$$ssh_username/code1/$$code_folder
@@ -15,17 +15,12 @@ fi
 RUN cd /home/$$ssh_username/code1/$$code_folder && git fetch --all
 RUN cd /home/$$ssh_username/code1/$$code_folder && git reset --hard origin/$$git_branch
 RUN cd /home/$$ssh_username/code1/$$code_folder && git switch $$git_branch
-RUN cd /home/$$ssh_username/code1/$$code_folder && git origin $$git_branch
 
 # Bundler
-# Glitch: https://github.com/connection-sphere/deployment/issues/38
-#
-RUN source /etc/profile.d/rvm.sh && cd /home/$$ssh_username/code1/$$code_folder && bundler update
-
 # Changed to use bundle install with the lockfile to avoid upgrading/adding gems
 # Glitch: https://github.com/connection-sphere/docs/issues/755
 #
-RUN source /etc/profile.d/rvm.sh && cd /home/$$ssh_username/code1/monitoring-client && bundle install --deployment --clean --jobs 4 --retry 3 --without development test
+RUN source /etc/profile.d/rvm.sh && cd /home/$$ssh_username/code1/$$code_folder && bundle install --deployment --clean --jobs 4 --retry 3 --without development test
 
 # Copy MySaaSFile to config.rb
 RUN cp "/home/$$ssh_username/code1/$$code_folder/MySaaSFile" "/home/$$ssh_username/code1/$$code_folder/config.rb"
@@ -56,6 +51,9 @@ RUN sed -i "s/!!su_api_key/$$su_api_key/g" "/home/$$ssh_username/code1/$$code_fo
 
 # Replace !!domain with $$domain
 RUN sed -i "s/!!domain/$$domain/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
+
+# Replace !!port with $$port
+RUN sed -i "s/!!port/$$port/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
 
 # Ruby’s tmpdir library is refusing to pick any temporary directory because it sees that both /tmp and 
 # the current directory `.` are world-writable and not fully secured with the “sticky bit.”. 

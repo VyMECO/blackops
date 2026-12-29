@@ -14,6 +14,13 @@ RUN timedatectl set-timezone "America/Argentina/Buenos_Aires"
 # DEPRECATED - Moved to `hostname.op`
 #RUN hostnamectl set-hostname "$$name"
 
+# Create the Linux user that runs the application, if it does not exist yet
+RUN if ! id -u $$ssh_username >/dev/null 2>&1; then
+    useradd -m -s /bin/bash $$ssh_username
+    echo "$$ssh_username:$$ssh_password" | chpasswd
+    usermod -aG sudo $$ssh_username
+fi
+
 # Enable PasswordAuthentication in SSH config
 RUN sed -i 's/^#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config
 RUN sed -i 's/^PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
@@ -26,10 +33,10 @@ RUN apt-get update -y
 RUN apt-get upgrade -y
 
 # Install required packages
-RUN apt-get install -y jq net-tools gnupg2 nginx sshpass bc unzip curl certbot git xvfb
+RUN apt-get install -y jq net-tools gnupg2 nginx sshpass bc unzip curl certbot git xvfb libpq-dev
 
 # Import the necessary GPG keys:
-gpg2 --keyserver hkp://keyserver.ubuntu.com --recv-keys 409B6B1796C275462A1703113804BB82D39DC0E3 7D2BAF1CF37B13E2069D6956105BD0E739499BDB
+RUN gpg2 --keyserver hkp://keyserver.ubuntu.com --recv-keys 409B6B1796C275462A1703113804BB82D39DC0E3 7D2BAF1CF37B13E2069D6956105BD0E739499BDB
 #If the keyserver command fails, import the keys directly from the RVM site:
 #curl -sSL https://rvm.io/mpapis.asc | gpg2 --import -
 #curl -sSL https://rvm.io/pkuczynski.asc | gpg2 --import -
