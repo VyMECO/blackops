@@ -1,0 +1,124 @@
+# Description:
+# - Install Kilo CLI on Ubuntu 22.04, ready for a developer workstation or a 24/7 VPS.
+# - Create the Linux user (ssh_username) when it does not exist yet.
+# - Install Kilo CLI with the official installer (https://kilo.ai/cli/install) into ~/.kilo/bin
+#   and expose it globally at /usr/local/bin/kilo.
+# - Clone or update the versioned Kilo config repository (VyMECO/aurelio) into ~/.config/kilo:
+#   kilo.jsonc, INSTRUCTIONS.md and skills/.
+# - Inject the GitHub Personal Access Token into kilo.jsonc (MCP server "github").
+# - Store the DeepSeek API key in ~/.local/share/kilo/auth.json (mode 600).
+# - Install Node.js 20.x (required by the GitHub MCP server, launched with npx).
+# - Install Ruby 3.1.2 through RVM, clone/update ruby-adspower-mcp and write
+#   ~/code1/.env and ~/code1/ruby-adspower-mcp/.env with the AdsPower API key (mode 600).
+# - kilo_mode=vps: write and enable the systemd unit kilo-serve.service, running the
+#   headless server `kilo serve` on 127.0.0.1:kilo_serve_port with KILO_SERVER_PASSWORD
+#   (auto-generated at ~/.kilo/server-password, mode 600). Expose it through an SSH
+#   tunnel, cloudflared or ngrok (see the cloudflared/ngrok ops).
+# - kilo_mode=workstation: for interactive use; removes kilo-serve.service when present.
+#
+# Run this op as root:
+#   Ubuntu 22.04 workstation (local):
+#     sudo saas source kilo.install --local \
+#       --ssh_username=<user> --github_personal_access_token=<pat> \
+#       --adspower_api_key=<key> --deepseek_api_key=<key> \
+#       --kilo_mode=workstation --kilo_serve_port=4096
+#   Ubuntu 22.04 VPS (SSH as root, node defined in BlackOpsFile):
+#     saas source kilo.install --config=./BlackOpsFile --node=<node> --root
+#
+# Required node params (BlackOpsFile node fields or CLI --param=value):
+# - ssh_username: Linux user that owns the Kilo installation.
+# - github_personal_access_token: GitHub PAT used by the GitHub MCP server.
+# - adspower_api_key: AdsPower Local API key.
+# - deepseek_api_key: DeepSeek API key.
+# - kilo_mode: workstation | vps.
+# - kilo_serve_port: TCP port for kilo serve in vps mode (e.g. 4096).
+#
+# Notes:
+# - Secrets are never hardcoded here; they are rendered at run time and never echoed.
+# - Safe to re-run: installs/updates CLI, config repo, MCP repo and systemd unit.
+#
+
+RUN if [ "$(id -u)" != "0" ]; then echo "This op must run as root (saas source kilo.install --node=<node> --root)."; exit 1; fi
+
+RUN if [ "$$kilo_mode" != "workstation" ] && [ "$$kilo_mode" != "vps" ]; then echo "Invalid kilo_mode: $$kilo_mode (expected workstation or vps)."; exit 1; fi
+RUN case "$$kilo_serve_port" in ''|*[!0-9]*) echo "Invalid kilo_serve_port: $$kilo_serve_port (expected a numeric TCP port)."; exit 1 ;; esac
+
+# Base packages (NodeSource, RVM and Kilo CLI dependencies).
+RUN export DEBIAN_FRONTEND=noninteractive; apt-get update -y && apt-get install -y curl ca-certificates git gnupg gnupg2 jq unzip tar xz-utils build-essential autoconf bison libssl-dev libyaml-dev libreadline-dev zlib1g-dev libffi-dev libgdbm-dev libncurses-dev libsqlite3-dev libxml2-dev libxslt1-dev libcurl4-openssl-dev software-properties-common sudo
+
+# Ensure the target user and home folder exist.
+RUN U="$$ssh_username"; if ! id -u "$U" >/dev/null 2>&1; then useradd -m -s /bin/bash "$U"; fi; H=$(getent passwd "$U" | cut -d: -f6); if [ -z "$H" ]; then echo "Cannot resolve the home directory of user $U."; exit 1; fi; mkdir -p "$H"; chown "$U:$U" "$H"; install -d -m 755 -o "$U" -g "$U" "$H/code1"
+
+# Node.js 20.x (required by the GitHub MCP server: npx -y @modelcontextprotocol/server-github).
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x -o /tmp/nodesource_setup.sh && bash /tmp/nodesource_setup.sh && rm -f /tmp/nodesource_setup.sh && DEBIAN_FRONTEND=noninteractive apt-get install -y nodejs && node --version && npm --version
+
+# Kilo CLI (official installer, as the target user).
+RUN U="$$ssh_username"; sudo -H -u "$U" env SHELL=/bin/bash bash -c 'curl -fsSL https://kilo.ai/cli/install -o /tmp/kilo-install.sh && bash /tmp/kilo-install.sh && rm -f /tmp/kilo-install.sh'
+
+# Expose kilo globally and verify it runs as the target user.
+RUN U="$$ssh_username"; H=$(getent passwd "$U" | cut -d: -f6); test -x "$H/.kilo/bin/kilo"; ln -sfn "$H/.kilo/bin/kilo" /usr/local/bin/kilo; sudo -H -u "$U" /usr/local/bin/kilo --version
+
+# Clone or update the versioned Kilo config (kilo.jsonc, INSTRUCTIONS.md, skills/).
+RUN U="$$ssh_username"; H=$(getent passwd "$U" | cut -d: -f6); C="$H/.config/kilo"; mkdir -p "$H/.config"; chown "$U:$U" "$H/.config"; if [ -d "$C/.git" ]; then sudo -H -u "$U" git -C "$C" fetch --all --prune && sudo -H -u "$U" git -C "$C" reset --hard origin/main && sudo -H -u "$U" git -C "$C" clean -fd; else if [ -e "$C" ]; then mv "$C" "$C.bak.$(date +%Y%m%d%H%M%S)"; fi; sudo -H -u "$U" git clone https://github.com/VyMECO/aurelio.git "$C"; fi; chown -R "$U:$U" "$C"; test -f "$C/kilo.jsonc"; test -f "$C/INSTRUCTIONS.md"; test -d "$C/skills"
+
+# Inject the GitHub Personal Access Token into the versioned kilo.jsonc.
+RUN U="$$ssh_username"; H=$(getent passwd "$U" | cut -d: -f6); F="$H/.config/kilo/kilo.jsonc"; sed -i "s|!!github_personal_access_token|$$github_personal_access_token|g" "$F"; if grep -q "!!github_personal_access_token" "$F"; then echo "GitHub token placeholder was not replaced."; exit 1; fi; chown "$U:$U" "$F"; chmod 600 "$F"; jq -e '.mcp.github.environment.GITHUB_PERSONAL_ACCESS_TOKEN | length > 0' "$F"
+
+# DeepSeek API key (Kilo credentials file, mode 600).
+RUN U="$$ssh_username"; H=$(getent passwd "$U" | cut -d: -f6); D="$H/.local/share/kilo"; install -d -m 700 -o "$U" -g "$U" "$D"; printf '{"deepseek":{"type":"api","key":"%s"}}\n' "$$deepseek_api_key" > "$D/auth.json"; chown "$U:$U" "$D/auth.json"; chmod 600 "$D/auth.json"; jq -e '.deepseek.key | length > 0' "$D/auth.json"
+
+# AdsPower API key (workstation environment file, mode 600).
+RUN U="$$ssh_username"; H=$(getent passwd "$U" | cut -d: -f6); install -d -m 755 -o "$U" -g "$U" "$H/code1"; printf 'ADSPOWER_API_KEY=%s\nADSPOWER_HOST=http://127.0.0.1\nADSPOWER_PORT=50325\nADSPOWER_HEADLESS=false\n' "$$adspower_api_key" > "$H/code1/.env"; chown "$U:$U" "$H/code1/.env"; chmod 600 "$H/code1/.env"
+
+# Clone or update ruby-adspower-mcp at the path referenced by kilo.jsonc.
+RUN U="$$ssh_username"; H=$(getent passwd "$U" | cut -d: -f6); R="$H/code1/ruby-adspower-mcp"; if [ -d "$R/.git" ]; then sudo -H -u "$U" git -C "$R" fetch --all --prune && sudo -H -u "$U" git -C "$R" reset --hard origin/main && sudo -H -u "$U" git -C "$R" clean -fd; else if [ -e "$R" ]; then mv "$R" "$R.bak.$(date +%Y%m%d%H%M%S)"; fi; sudo -H -u "$U" git clone https://github.com/connection-sphere/ruby-adspower-mcp.git "$R"; fi; chown -R "$U:$U" "$R"; test -f "$R/bin/ruby-adspower-mcp"
+
+# ruby-adspower-mcp loads .env from its own repository root, mode 600.
+RUN U="$$ssh_username"; H=$(getent passwd "$U" | cut -d: -f6); printf 'ADSPOWER_API_KEY=%s\nADSPOWER_HOST=http://127.0.0.1\nADSPOWER_PORT=50325\nADSPOWER_HEADLESS=false\n' "$$adspower_api_key" > "$H/code1/ruby-adspower-mcp/.env"; chown "$U:$U" "$H/code1/ruby-adspower-mcp/.env"; chmod 600 "$H/code1/ruby-adspower-mcp/.env"
+
+# RVM (installed only when missing).
+RUN if [ ! -x /usr/local/rvm/rubies/default/bin/ruby ]; then curl -sSL https://rvm.io/mpapis.asc | gpg --import - >/dev/null 2>&1; curl -sSL https://rvm.io/pkuczynski.asc | gpg --import - >/dev/null 2>&1; curl -sSL https://get.rvm.io -o /tmp/rvm-install.sh && bash /tmp/rvm-install.sh stable && rm -f /tmp/rvm-install.sh; fi
+
+# Ruby 3.1.2 as default interpreter, plus the Bundler version pinned by ruby-adspower-mcp.
+RUN bash -lc '. /etc/profile.d/rvm.sh && rvm use 3.1.2 --default --install && ruby --version && gem install bundler -v 2.3.7 --no-document'
+
+# Let the target user manage its gems and expose the RVM wrappers globally.
+RUN U="$$ssh_username"; usermod -aG rvm "$U"; chown -R "$U:$U" /usr/local/rvm; ln -sfn /usr/local/rvm/wrappers/default/ruby /usr/local/bin/ruby; ln -sfn /usr/local/rvm/wrappers/default/gem /usr/local/bin/gem; ln -sfn /usr/local/rvm/wrappers/default/bundle /usr/local/bin/bundle; /usr/local/bin/ruby --version; /usr/local/bin/bundle --version
+
+# Install ruby-adspower-mcp gems as the target user.
+RUN U="$$ssh_username"; sudo -H -u "$U" bash -c 'cd "$HOME/code1/ruby-adspower-mcp" && /usr/local/rvm/wrappers/default/bundle install && /usr/local/rvm/wrappers/default/bundle check'
+
+# VPS mode: generate the kilo serve password once (mode 600, owned by the target user).
+RUN if [ "$$kilo_mode" = "vps" ]; then U="$$ssh_username"; H=$(getent passwd "$U" | cut -d: -f6); mkdir -p "$H/.kilo"; if [ ! -s "$H/.kilo/server-password" ]; then head -c 24 /dev/urandom | base64 | tr -d '/+=\n' | cut -c1-32 | sed 's/^/KILO_SERVER_PASSWORD=/' > "$H/.kilo/server-password"; chown "$U:$U" "$H/.kilo/server-password"; chmod 600 "$H/.kilo/server-password"; fi; grep -q '^KILO_SERVER_PASSWORD=.' "$H/.kilo/server-password"; fi
+
+# VPS mode: systemd unit for the headless Kilo server (bound to localhost).
+RUN if [ "$$kilo_mode" = "vps" ]; then U="$$ssh_username"; H=$(getent passwd "$U" | cut -d: -f6); cat > /etc/systemd/system/kilo-serve.service <<EOF
+[Unit]
+Description=Kilo CLI headless server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=$U
+WorkingDirectory=$H
+Environment="HOME=$H"
+Environment="PATH=$H/.kilo/bin:/usr/local/rvm/wrappers/default:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+EnvironmentFile=$H/.kilo/server-password
+ExecStart=$H/.kilo/bin/kilo serve --hostname 127.0.0.1 --port $$kilo_serve_port
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+chmod 644 /etc/systemd/system/kilo-serve.service; fi
+
+# VPS mode: enable, restart and validate the headless server.
+RUN if [ "$$kilo_mode" = "vps" ]; then systemctl daemon-reload && systemctl enable kilo-serve.service && systemctl restart kilo-serve.service && sleep 3 && systemctl --no-pager --full status kilo-serve.service | head -n 20 && systemctl is-active --quiet kilo-serve.service; fi
+
+# Workstation mode: remove the headless service when present.
+RUN if [ "$$kilo_mode" != "vps" ]; then if [ -f /etc/systemd/system/kilo-serve.service ]; then systemctl stop kilo-serve.service 2>/dev/null || true; systemctl disable kilo-serve.service 2>/dev/null || true; rm -f /etc/systemd/system/kilo-serve.service; systemctl daemon-reload || true; fi; fi
+
+# Final verification of the installation (no secrets are printed).
+RUN U="$$ssh_username"; H=$(getent passwd "$U" | cut -d: -f6); sudo -H -u "$U" /usr/local/bin/kilo --version; test -f "$H/.config/kilo/kilo.jsonc"; test -f "$H/.config/kilo/INSTRUCTIONS.md"; test -d "$H/.config/kilo/skills"; test "$(ls -1 "$H/.config/kilo/skills" | wc -l)" -ge 1; jq -e '.deepseek.key | length > 0' "$H/.local/share/kilo/auth.json"; stat -c '%a %U %n' "$H/.config/kilo/kilo.jsonc" "$H/.local/share/kilo/auth.json" "$H/code1/.env" "$H/code1/ruby-adspower-mcp/.env"

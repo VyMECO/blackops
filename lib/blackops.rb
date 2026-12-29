@@ -688,7 +688,7 @@ require 'contabo-client'
 
           # Prepare the execution lambda
           execute_fragment_proc = Proc.new { |fragment|
-            res = node.exec(fragment)
+            res = node.exec("( #{fragment}\n)")
           }
 
           # Execute the script fragment by fragment
