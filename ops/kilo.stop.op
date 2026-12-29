@@ -1,0 +1,9 @@
+# Description:
+# - Stop the Kilo CLI headless server (kilo-serve.service) on a VPS.
+# - The systemd unit is created by kilo.install in kilo_mode=vps.
+# - Safe to re-run: systemctl stop is a no-op when the service is already stopped.
+# - Source this op as root: saas stop --node=<node> --root
+#
+
+RUN sudo systemctl stop kilo-serve.service
+RUN sudo systemctl is-active kilo-serve.service || true

@@ -55,10 +55,10 @@ RUN sed -i '$ a export rvmsudo_secure_path=1' /etc/profile.d/rvm.sh
 RUN source /etc/profile.d/rvm.sh && rvm use 3.1.2 --default --install
 
 # Verify Ruby installation
-RUN ruby -v
+RUN bash -lc '. /etc/profile.d/rvm.sh && ruby -v'
 
 # Install bundler
-RUN gem install bundler
+RUN bash -lc '. /etc/profile.d/rvm.sh && gem install bundler'
 
 # Change the ownership to your current user.
 RUN sudo chown -R $$ssh_username:$$ssh_username /usr/local/rvm

@@ -1,0 +1,10 @@
+# Description:
+# - Start the Kilo CLI headless server (kilo-serve.service) on a VPS.
+# - The systemd unit is created by kilo.install in kilo_mode=vps.
+# - Safe to re-run: systemctl start is a no-op when the service is already active.
+# - Source this op as root: saas start --node=<node> --root
+#
+
+RUN sudo systemctl start kilo-serve.service
+RUN sudo systemctl --no-pager --full status kilo-serve.service | head -n 20
+RUN sudo systemctl is-active --quiet kilo-serve.service
