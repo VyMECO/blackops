@@ -34,7 +34,7 @@ RUN cd /home/$$ssh_username/code1/$$code_folder && git origin $$git_branch
 # Cloning and updating code of mass.commons extension.
 #
 RUN if [ ! -d /home/$$ssh_username/code1/$$code_folder/extensions/mass.commons ]; then
-    git clone https://$$git_username:$$git_password@github.com/connection-sphere/mass.commons /home/$$ssh_username/code1/$$code_folder/extensions/mass.commons
+    git clone https://$$git_username:$$git_password@github.com/vymeco/mass.commons /home/$$ssh_username/code1/$$code_folder/extensions/mass.commons
 fi
 
 RUN git -C /home/$$ssh_username/code1/$$code_folder/extensions/mass.commons fetch --all
@@ -44,7 +44,7 @@ RUN git -C /home/$$ssh_username/code1/$$code_folder/extensions/mass.commons rese
 # Cloning and updating code of mass.subaccount extension.
 #
 RUN if [ ! -d /home/$$ssh_username/code1/$$code_folder/extensions/mass.subaccount ]; then
-    git clone https://$$git_username:$$git_password@github.com/connection-sphere/mass.subaccount /home/$$ssh_username/code1/$$code_folder/extensions/mass.subaccount
+    git clone https://$$git_username:$$git_password@github.com/vymeco/mass.subaccount /home/$$ssh_username/code1/$$code_folder/extensions/mass.subaccount
 fi
 
 RUN git -C /home/$$ssh_username/code1/$$code_folder/extensions/mass.subaccount fetch --all
