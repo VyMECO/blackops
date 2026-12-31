@@ -84,7 +84,7 @@ RUN git -C /home/$$ssh_username/code1/$$code_folder/extensions/mass.commons rese
 # Cloning and updating code of mass.account extension.
 #
 RUN if [ ! -d /home/$$ssh_username/code1/$$code_folder/extensions/mass.account ]; then
-    git clone https://$$git_username:$$git_password@github.com/connection-sphere/mass.account /home/$$ssh_username/code1/$$code_folder/extensions/mass.account
+    git clone https://$$git_username:$$git_password@github.com/vymeco/mass.account /home/$$ssh_username/code1/$$code_folder/extensions/mass.account
 fi
 
 RUN git -C /home/$$ssh_username/code1/$$code_folder/extensions/mass.account fetch --all
