@@ -106,8 +106,6 @@ RUN source /etc/profile.d/rvm.sh && cd /home/$$ssh_username/code1/$$code_folder 
 
 # 9. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!su_api_key by $$su_api_key
 # 10. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!tinymce_api_key by $$tinymce_api_key
-# 11. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!vymeco_api_key by $$vymeco_api_key
-# 12. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!dropbox_refresh_token by $$dropbox_refresh_token
 
 # 14. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!adspower_api_key by $$adspower_api_key
 # 15. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!domain by $$domain
@@ -167,9 +165,6 @@ RUN sed -i "s/!!aws_s3_bucket_name/$$aws_s3_bucket_name/g" "/home/$$ssh_username
 RUN sed -i "s/!!my_s3_api_key/$$my_s3_api_key/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
 
 # 8. Replace elevenlabs credentials
-RUN sed -i "s/!!elevenlabs_api_key/$$elevenlabs_api_key/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
-RUN sed -i "s/!!postpilot_openai_apikey/$$postpilot_openai_apikey/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
-RUN sed -i "s/!!postpilot_openai_model/$$postpilot_openai_model/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
 
 # 9. Replace !!su_api_key with $$su_api_key
 RUN sed -i "s/!!su_api_key/$$su_api_key/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
@@ -177,15 +172,9 @@ RUN sed -i "s/!!su_api_key/$$su_api_key/g" "/home/$$ssh_username/code1/$$code_fo
 # 10. Replace !!tinymce_api_key with $$tinymce_api_key
 RUN sed -i "s/!!tinymce_api_key/$$tinymce_api_key/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
 
-# 11. Replace !!vymeco_api_key with $$vymeco_api_key
-RUN sed -i "s/!!vymeco_api_key/$$vymeco_api_key/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
 
-# 12. Replace !!dropbox_refresh_token with $$dropbox_refresh_token
-RUN sed -i "s/!!dropbox_refresh_token/$$dropbox_refresh_token/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
 
 # 13. Replace Proxy-Cheap API key
-RUN sed -i "s/!!proxycheap_api_key/$$proxycheap_api_key/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
-RUN sed -i "s/!!proxycheap_secret/$$proxycheap_secret/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
 
 # 14. Replace !!adspower_api_key with $$adspower_api_key
 RUN sed -i "s/!!adspower_api_key/$$adspower_api_key/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
@@ -250,9 +239,6 @@ RUN sed -i "s/!!contabo_api_password/$$contabo_api_password/g" "/home/$$ssh_user
 
 # PayPal
 #
-RUN sed -i "s/!!paypal_ipn_listener/$$paypal_ipn_listener/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
-RUN sed -i "s/!!paypal_business_email/$$paypal_business_email/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
-RUN sed -i "s/!!paypal_orders_url/$$paypal_orders_url/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
 
 # Monitoring service
 #

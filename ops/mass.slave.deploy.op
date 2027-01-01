@@ -67,8 +67,6 @@ RUN source /etc/profile.d/rvm.sh && cd /home/$$ssh_username/code1/$$code_folder 
 # 8. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!smtp_password by $$smtp_password
 # 9. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!su_api_key by $$su_api_key
 # 10. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!tinymce_api_key by $$tinymce_api_key
-# 11. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!vymeco_api_key by $$vymeco_api_key
-# 12. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!dropbox_refresh_token by $$dropbox_refresh_token
 # 13. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!postmark_api_key by $$postmark_api_key
 # 14. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!master_domain by $$master_domain
 # 15. Into /home/$$ssh_username/code1/$$code_folder/config.rb, replace !!adspower_api_key by $$adspower_api_key
@@ -104,11 +102,7 @@ RUN sed -i "s/!!su_api_key/$$su_api_key/g" "/home/$$ssh_username/code1/$$code_fo
 # 10. Replace !!tinymce_api_key with $$tinymce_api_key
 RUN sed -i "s/!!tinymce_api_key/$$tinymce_api_key/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
 
-# 11. Replace !!vymeco_api_key with $$vymeco_api_key
-RUN sed -i "s/!!vymeco_api_key/$$vymeco_api_key/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
 
-# 12. Replace !!dropbox_refresh_token with $$dropbox_refresh_token
-RUN sed -i "s/!!dropbox_refresh_token/$$dropbox_refresh_token/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
 
 # 13. Replace !!postmark_api_key with $$postmark_api_key
 RUN sed -i "s/!!postmark_api_key/$$postmark_api_key/g" "/home/$$ssh_username/code1/$$code_folder/config.rb"
