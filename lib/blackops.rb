@@ -496,7 +496,7 @@ require 'contabo-client'
             filename = File.expand_path("#{op}.op", rep)
             l.logs "Getting bash script from #{filename.blue}... "
             if File.exist?(filename)
-              bash_script = File.read(filename)
+              bash_script = File.read(filename, mode: 'r:bom|utf-8')
               l.done(details: "#{bash_script.length} bytes in file")
               break
             else
@@ -510,7 +510,7 @@ require 'contabo-client'
           # Try as a local file path
           if File.exist?("#{op}.op")
             l.logs "Getting bash script from #{"#{op}.op".blue}... "
-            bash_script = File.read("#{op}.op")
+            bash_script = File.read("#{op}.op", mode: 'r:bom|utf-8')
             l.done(details: "#{bash_script.length} bytes in file")
           else
             # Try as a URL
