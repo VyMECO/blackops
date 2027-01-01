@@ -14,7 +14,7 @@ RUN for entry in \
 "documentation/user-documentation|connection-sphere/user-documentation" \
 "extras/adspower-client|connection-sphere/adspower-client" \
 "extras/grimmer|connection-sphere/grimmer" \
-"extras/mass-client|connection-sphere/mass-client" \
+"extras/mass.client|vymeco/mass.client" \
 "extras/my.saas|leandrosardi/my.saas" \
 "extras/ruby-adspower-mcp|connection-sphere/ruby-adspower-mcp"; do \
     rel="${entry%%|*}"; \
