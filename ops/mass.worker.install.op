@@ -17,7 +17,7 @@ RUN sed -i "s/!!ssh_username/$$ssh_username/g" "/home/$$ssh_username/mass_worker
 RUN sed -i "s/!!code_folder/$$code_folder/g" "/home/$$ssh_username/mass_worker_launch2.sh"
 
 # AdsPower-Client requires access to the tmp folder
-RUN sudo chmod 777 /tmp
+RUN sudo chmod 1777 /tmp
 
 # Grant the $$ssh_username user to run 
 RUN sudo chown -R $$ssh_username:$$ssh_username /home/$$ssh_username/mass_worker_launch2.sh
