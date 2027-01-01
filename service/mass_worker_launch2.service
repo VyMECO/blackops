@@ -1,5 +1,5 @@
 [Unit]
-Description=ConnectionSphere Worker Launch2 Daemon
+Description=MassProspecting Worker Launch2 Daemon
 After=network.target
 
 [Service]

@@ -1,5 +1,5 @@
 [Unit]
-Description=ConnectionSphere Slave Ingest Daemon
+Description=MassProspecting Slave Ingest Daemon
 After=network.target
 
 [Service]

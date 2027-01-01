@@ -1,5 +1,5 @@
 [Unit]
-Description=ConnectionSphere Master Orders Daemon
+Description=MassProspecting Master Orders Daemon
 After=network.target
 
 [Service]

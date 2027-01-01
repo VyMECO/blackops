@@ -1,5 +1,5 @@
 [Unit]
-Description=ConnectionSphere Slave Export Daemon
+Description=MassProspecting Slave Export Daemon
 After=network.target
 
 [Service]

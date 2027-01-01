@@ -1,5 +1,5 @@
 [Unit]
-Description=ConnectionSphere Slave Bulk Actions Daemon
+Description=MassProspecting Slave Bulk Actions Daemon
 After=network.target
 
 [Service]

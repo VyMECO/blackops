@@ -1,5 +1,5 @@
 [Unit]
-Description=ConnectionSphere Master Allocate Daemon
+Description=MassProspecting Master Allocate Daemon
 After=network.target
 
 [Service]

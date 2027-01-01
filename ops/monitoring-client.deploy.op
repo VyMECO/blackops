@@ -11,11 +11,12 @@ RUN mkdir -p /home/$$ssh_username/code1
 RUN if [ ! -d /home/$$ssh_username/code1/monitoring-client ]; then
     git clone https://$$git_username:$$git_password@github.com/leandrosardi/monitoring-client /home/$$ssh_username/code1/monitoring-client
 fi
+RUN git config --global --add safe.directory /home/$$ssh_username/code1/monitoring-client || true
+RUN sudo -u $$ssh_username git config --global --add safe.directory /home/$$ssh_username/code1/monitoring-client || true
 
 RUN cd /home/$$ssh_username/code1/monitoring-client && git fetch --all
 RUN cd /home/$$ssh_username/code1/monitoring-client && git reset --hard origin/main
 RUN cd /home/$$ssh_username/code1/monitoring-client && git switch main
-RUN cd /home/$$ssh_username/code1/monitoring-client && git origin main
 
 # Bundler
 # Glitch: https://github.com/connection-sphere/deployment/issues/38

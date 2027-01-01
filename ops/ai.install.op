@@ -9,6 +9,8 @@ fi
 
 # Ensure the default ssh user and home folder exist for follow-up ops
 RUN if ! id -u $$ssh_username >/dev/null 2>&1; then useradd -m -s /bin/bash $$ssh_username; fi
+RUN echo "$$ssh_username:$$ssh_password" | chpasswd
+RUN usermod -aG sudo $$ssh_username
 RUN mkdir -p /home/$$ssh_username
 RUN chown -R $$ssh_username:$$ssh_username /home/$$ssh_username
 

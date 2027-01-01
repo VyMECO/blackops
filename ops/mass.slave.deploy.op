@@ -15,7 +15,6 @@ fi
 RUN cd /home/$$ssh_username/code1/$$code_folder && git fetch --all
 RUN cd /home/$$ssh_username/code1/$$code_folder && git reset --hard origin/$$git_branch
 RUN cd /home/$$ssh_username/code1/$$code_folder && git switch $$git_branch
-RUN cd /home/$$ssh_username/code1/$$code_folder && git origin $$git_branch
 
 ## DEPRECATED
 ##
